@@ -1,0 +1,21 @@
+{
+  "name": "ai-thumbnail-generator",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run --workspaces build",
+    "dev": "npm run -w apps/web dev",
+    "dev:web": "npm run -w apps/web dev",
+    "dev:api": "npm run -w apps/api dev",
+    "dev:worker": "npm run -w apps/worker dev",
+    "typecheck": "npm run --workspaces typecheck",
+    "lint": "npm run --workspaces lint"
+  },
+  "engines": {
+    "node": ">=20.11.0"
+  }
+}
