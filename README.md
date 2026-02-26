@@ -4,7 +4,7 @@ Production MVP monorepo for AI-powered thumbnail generation:
 
 - `apps/web`: Next.js frontend (Vercel)
 - `apps/api`: Express API (Railway)
-- `apps/worker`: BullMQ worker (Railway)
+- `apps/api/src/inngest`: Inngest background job handlers
 - `packages/shared`: shared Zod schemas/types
 - `convex`: Convex schema and functions
 
@@ -20,16 +20,15 @@ npm install
 
 - `apps/web/.env.local`
 - `apps/api/.env`
-- `apps/worker/.env`
 
-Copy from the `.env.example` files in each app.
+Copy from the `.env.example` files in each app and set your Inngest keys in `apps/api/.env`.
 
 3. Run services in separate terminals:
 
 ```bash
 npm run dev:web
 npm run dev:api
-npm run dev:worker
+npm run dev:inngest
 ```
 
 ## Core API endpoints
@@ -48,3 +47,4 @@ npm run dev:worker
 - Cloudflare R2 stores generated and finalized images.
 - Gemini handles analysis/copy strategy.
 - Nano Banana API handles image generation.
+- Inngest handles background generation jobs.

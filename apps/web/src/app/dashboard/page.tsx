@@ -1,25 +1,32 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { AuthControls } from "@/components/auth-controls";
 import { DashboardClient } from "@/components/dashboard-client";
+import { Sidebar } from "@/components/layout/sidebar";
+import { Header } from "@/components/layout/header";
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top_right,_#f6c76f_0%,_#f2f1eb_28%,_#e8e7df_72%)] px-6 py-10">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <header className="flex items-center justify-between rounded-2xl border border-ink/15 bg-white/90 p-5 shadow-card backdrop-blur">
-          <div>
-            <h1 className="font-display text-3xl uppercase tracking-wide text-ink">AI Thumbnail Studio</h1>
-            <p className="text-sm text-ink/70">Gemini strategy + Nano Banana image generation + R2 storage</p>
-          </div>
-          <AuthControls />
-        </header>
+    <div className="min-h-screen bg-background text-foreground">
+      <Sidebar />
+      <div className="md:pl-64 flex flex-col min-h-screen">
+        <Header />
+        <main className="flex-1 p-6 pt-20">
+          <div className="mx-auto max-w-7xl animate-in fade-in slide-in-from-bottom-4 duration-500">
+            {!session ? (
+              <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive mb-6">
+                <p className="text-sm font-semibold">Authentication Required</p>
+                <p className="text-sm">
+                  Please sign in to use the generator features.
+                </p>
+              </div>
+            ) : null}
 
-        {!session ? <p className="text-sm text-ink/70">Please sign in to use the generator.</p> : null}
-        <DashboardClient />
+            <DashboardClient />
+          </div>
+        </main>
       </div>
-    </main>
+    </div>
   );
 }

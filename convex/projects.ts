@@ -81,6 +81,10 @@ export const createFromAnalysis = mutation({
       youtubeUrl: args.youtubeUrl,
       format: args.format,
       status: "analyzed",
+      projectTitle: args.videoContext.title,
+      channelName: args.videoContext.channelName,
+      variantCount: 0,
+      finalCount: 0,
       createdAt: now,
       updatedAt: now
     });
@@ -286,6 +290,8 @@ export const registerFinalAsset = mutation({
     await ctx.db.patch(project._id, {
       selectedVariantId: variant._id,
       status: "finalized",
+      finalCount: (project.finalCount ?? 0) + 1,
+      latestFinalKey: args.r2Key,
       updatedAt: now
     });
 
@@ -298,5 +304,147 @@ export const registerFinalAsset = mutation({
     });
 
     return { finalAssetId, r2Key: args.r2Key };
+  }
+});
+
+export const listProjectsForUser = query({
+  args: {
+    userId: v.string(),
+    limit: v.optional(v.number())
+  },
+  handler: async (ctx, args) => {
+    const limit = Math.max(1, Math.min(args.limit ?? 25, 100));
+    const projects = await ctx.db
+      .query("projects")
+      .withIndex("by_user_updated", (q) => q.eq("userId", args.userId))
+      .order("desc")
+      .take(limit);
+
+    return Promise.all(
+      projects.map(async (project) => {
+        const needsFallback =
+          !project.projectTitle ||
+          !project.channelName ||
+          project.variantCount === undefined ||
+          project.finalCount === undefined;
+
+        let fallbackTitle: string | undefined;
+        let fallbackChannelName: string | undefined;
+        let fallbackVariantCount: number | undefined;
+        let fallbackFinalCount: number | undefined;
+        let fallbackLatestVariantKey: string | undefined;
+        let fallbackLatestFinalKey: string | undefined;
+
+        if (needsFallback) {
+          const [videoContext, variants, finalAssets] = await Promise.all([
+            ctx.db.query("videoContexts").withIndex("by_project", (q) => q.eq("projectId", project._id)).first(),
+            ctx.db.query("variants").withIndex("by_project", (q) => q.eq("projectId", project._id)).collect(),
+            ctx.db.query("finalAssets").withIndex("by_project", (q) => q.eq("projectId", project._id)).collect()
+          ]);
+
+          const latestVariant = [...variants].sort((a, b) => b.createdAt - a.createdAt)[0];
+          const latestFinalAsset = [...finalAssets].sort((a, b) => b.createdAt - a.createdAt)[0];
+
+          fallbackTitle = videoContext?.title;
+          fallbackChannelName = videoContext?.channelName;
+          fallbackVariantCount = variants.length;
+          fallbackFinalCount = finalAssets.length;
+          fallbackLatestVariantKey = latestVariant?.r2Key;
+          fallbackLatestFinalKey = latestFinalAsset?.r2Key;
+        }
+
+        return {
+          _id: String(project._id),
+          youtubeUrl: project.youtubeUrl,
+          format: project.format,
+          status: project.status,
+          updatedAt: project.updatedAt,
+          createdAt: project.createdAt,
+          title: project.projectTitle ?? fallbackTitle ?? "Untitled Project",
+          channelName: project.channelName ?? fallbackChannelName ?? "",
+          variantCount: project.variantCount ?? fallbackVariantCount ?? 0,
+          finalCount: project.finalCount ?? fallbackFinalCount ?? 0,
+          latestVariantKey: project.latestVariantKey ?? fallbackLatestVariantKey ?? null,
+          latestFinalKey: project.latestFinalKey ?? fallbackLatestFinalKey ?? null
+        };
+      })
+    );
+  }
+});
+
+export const duplicateProjectForUser = mutation({
+  args: {
+    userId: v.string(),
+    projectId: v.string()
+  },
+  handler: async (ctx, args) => {
+    const now = Date.now();
+    const sourceProject = await ctx.db.get(args.projectId as any);
+
+    if (!sourceProject || sourceProject.userId !== args.userId) {
+      throw new Error("Project not found");
+    }
+
+    const [videoContext, analysisBrief, concepts] = await Promise.all([
+      ctx.db.query("videoContexts").withIndex("by_project", (q) => q.eq("projectId", sourceProject._id)).first(),
+      ctx.db.query("analysisBriefs").withIndex("by_project", (q) => q.eq("projectId", sourceProject._id)).first(),
+      ctx.db.query("conceptSpecs").withIndex("by_project", (q) => q.eq("projectId", sourceProject._id)).collect()
+    ]);
+
+    if (!videoContext || !analysisBrief || concepts.length === 0) {
+      throw new Error("Source project missing analysis data");
+    }
+
+    const newProjectId = await ctx.db.insert("projects", {
+      userId: sourceProject.userId,
+      youtubeUrl: sourceProject.youtubeUrl,
+      format: sourceProject.format,
+      status: "analyzed",
+      projectTitle: sourceProject.projectTitle ?? videoContext.title,
+      channelName: sourceProject.channelName ?? videoContext.channelName,
+      variantCount: 0,
+      finalCount: 0,
+      createdAt: now,
+      updatedAt: now
+    });
+
+    await ctx.db.insert("videoContexts", {
+      projectId: newProjectId,
+      videoId: videoContext.videoId,
+      title: videoContext.title,
+      description: videoContext.description,
+      tags: videoContext.tags,
+      channelName: videoContext.channelName,
+      topComments: videoContext.topComments,
+      transcriptSource: videoContext.transcriptSource,
+      transcriptConfidence: videoContext.transcriptConfidence,
+      createdAt: now
+    });
+
+    await ctx.db.insert("analysisBriefs", {
+      projectId: newProjectId,
+      topic: analysisBrief.topic,
+      audience: analysisBrief.audience,
+      hooks: analysisBrief.hooks,
+      emotionalAngles: analysisBrief.emotionalAngles,
+      styleDirection: analysisBrief.styleDirection,
+      forbiddenTerms: analysisBrief.forbiddenTerms,
+      createdAt: now
+    });
+
+    for (const concept of concepts) {
+      await ctx.db.insert("conceptSpecs", {
+        projectId: newProjectId,
+        conceptId: concept.conceptId,
+        overlayText: concept.overlayText,
+        compositionNotes: concept.compositionNotes,
+        palette: concept.palette,
+        typographyHint: concept.typographyHint,
+        negativePrompt: concept.negativePrompt,
+        createdAt: now
+      });
+    }
+
+    return { projectId: String(newProjectId) };
   }
 });

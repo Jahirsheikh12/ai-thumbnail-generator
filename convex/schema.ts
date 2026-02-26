@@ -11,15 +11,38 @@ export default defineSchema({
     updatedAt: v.number()
   }).index("by_user_id", ["userId"]),
 
+  brandKits: defineTable({
+    userId: v.string(),
+    name: v.string(),
+    allowedColors: v.array(v.string()),
+    defaultTextColor: v.string(),
+    defaultTextSize: v.number(),
+    safeArea: v.object({
+      x: v.number(),
+      y: v.number(),
+      width: v.number(),
+      height: v.number()
+    }),
+    lockToPalette: v.boolean(),
+    createdAt: v.number(),
+    updatedAt: v.number()
+  }).index("by_user", ["userId"]),
+
   projects: defineTable({
     userId: v.string(),
     youtubeUrl: v.string(),
     format: v.union(v.literal("16:9"), v.literal("9:16")),
     status: v.string(),
+    projectTitle: v.optional(v.string()),
+    channelName: v.optional(v.string()),
+    variantCount: v.optional(v.number()),
+    finalCount: v.optional(v.number()),
+    latestVariantKey: v.optional(v.string()),
+    latestFinalKey: v.optional(v.string()),
     selectedVariantId: v.optional(v.id("variants")),
     createdAt: v.number(),
     updatedAt: v.number()
-  }).index("by_user", ["userId"]),
+  }).index("by_user", ["userId"]).index("by_user_updated", ["userId", "updatedAt"]),
 
   videoContexts: defineTable({
     projectId: v.id("projects"),

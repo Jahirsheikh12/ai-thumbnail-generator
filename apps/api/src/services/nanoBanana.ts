@@ -1,12 +1,7 @@
+import type { GenerationQuality, ThumbnailSize } from "@thumbnail/shared";
 import { env } from "../config/env.js";
 
-type NanoBananaGenerateInput = {
-  prompt: string;
-  size: "1280x720" | "1080x1920";
-  quality: "medium" | "high";
-};
-
-export async function generateThumbnailWithNanoBanana(input: NanoBananaGenerateInput) {
+export async function generateImage(prompt: string, size: ThumbnailSize, quality: GenerationQuality) {
   const response = await fetch(env.NANO_BANANA_API_URL, {
     method: "POST",
     headers: {
@@ -15,14 +10,14 @@ export async function generateThumbnailWithNanoBanana(input: NanoBananaGenerateI
     },
     body: JSON.stringify({
       action: "generate",
-      prompt: input.prompt,
-      size: input.size,
-      quality: input.quality
+      prompt,
+      size,
+      quality
     })
   });
 
   if (!response.ok) {
-    throw new Error(`Nano Banana generate failed with ${response.status}`);
+    throw new Error(`Nano Banana generate failed: ${response.status}`);
   }
 
   const data = (await response.json()) as { imageBase64?: string; imageUrl?: string };
@@ -32,12 +27,13 @@ export async function generateThumbnailWithNanoBanana(input: NanoBananaGenerateI
   }
 
   if (data.imageUrl) {
-    const imgRes = await fetch(data.imageUrl);
-    if (!imgRes.ok) {
-      throw new Error("Nano Banana image URL fetch failed");
+    const imageResponse = await fetch(data.imageUrl);
+    if (!imageResponse.ok) {
+      throw new Error("Could not fetch image from Nano Banana URL");
     }
-    const arrBuf = await imgRes.arrayBuffer();
-    return Buffer.from(arrBuf);
+
+    const bytes = await imageResponse.arrayBuffer();
+    return Buffer.from(bytes);
   }
 
   throw new Error("Nano Banana response missing image payload");

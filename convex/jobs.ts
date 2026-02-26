@@ -124,8 +124,16 @@ export const getJob = query({
       variant = await ctx.db.get(job.variantId);
     }
 
+    const concept = await ctx.db
+      .query("conceptSpecs")
+      .withIndex("by_project_concept", (q) => q.eq("projectId", job.projectId).eq("conceptId", job.conceptId))
+      .first();
+
     return {
       jobId: String(job._id),
+      projectId: String(job.projectId),
+      conceptId: job.conceptId,
+      conceptOverlayText: concept?.overlayText ?? null,
       status: job.state,
       progress: job.state === "queued" ? 0.1 : job.state === "processing" ? 0.5 : job.state === "completed" ? 1 : 0,
       errorCode: job.errorCode,
@@ -204,6 +212,8 @@ export const markCompleted = mutation({
 
     await ctx.db.patch(project._id, {
       status: "generated",
+      variantCount: (project.variantCount ?? 0) + 1,
+      latestVariantKey: args.variant.r2Key,
       updatedAt: now
     });
   }

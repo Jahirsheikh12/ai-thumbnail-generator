@@ -4,6 +4,8 @@ import pinoHttp from "pino-http";
 import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import { v1Router } from "./routes/v1.js";
+import { apiGlobalRateLimit } from "./middleware/rateLimit.js";
+import { inngestHandler } from "./inngest/serve.js";
 
 const app = express();
 
@@ -20,7 +22,8 @@ app.get("/health", (_req, res) => {
   res.json({ ok: true });
 });
 
-app.use("/v1", v1Router);
+app.use("/api/inngest", inngestHandler);
+app.use("/v1", apiGlobalRateLimit, v1Router);
 
 app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   logger.error({ error }, "unhandled api error");

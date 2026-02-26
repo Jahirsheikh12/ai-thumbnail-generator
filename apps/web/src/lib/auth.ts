@@ -6,8 +6,8 @@ export const authOptions: NextAuthOptions = {
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID ?? "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? ""
-    })
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+    }),
   ],
   callbacks: {
     async jwt({ token, account, profile }) {
@@ -28,7 +28,10 @@ export const authOptions: NextAuthOptions = {
       }
       session.idToken = token.idToken;
       return session;
-    }
+    },
   },
-  secret: process.env.NEXTAUTH_SECRET
+  pages: {
+    signIn: "/login",
+  },
+  secret: process.env.NEXTAUTH_SECRET,
 };

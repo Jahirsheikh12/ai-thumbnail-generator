@@ -8,16 +8,22 @@
     "build": "next build",
     "start": "next start -p 3000",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "echo 'No lint configured for web'"
+    "lint": "eslint src --ext .ts,.tsx --max-warnings=0"
   },
   "dependencies": {
+    "@radix-ui/react-slot": "^1.2.4",
     "@thumbnail/shared": "0.1.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "framer-motion": "^12.34.2",
     "jose": "^5.9.6",
+    "lucide-react": "^0.574.0",
     "nanoid": "^5.0.9",
     "next": "16.1.6",
     "next-auth": "^4.24.11",
     "react": "19.2.0",
     "react-dom": "19.2.0",
+    "tailwind-merge": "^3.4.1",
     "zod": "^3.24.1"
   },
   "devDependencies": {

@@ -7,7 +7,12 @@ export function parseSrtToPlainText(input: string) {
     .trim();
 }
 
-export function normalizeTranscript(input?: string) {
+export function normalizeTranscript(
+  input?: string,
+  opts?: {
+    sourceHint?: "upload" | "pasted";
+  }
+) {
   if (!input) {
     return { text: "", source: "none" as const, confidence: 0.2 };
   }
@@ -15,7 +20,7 @@ export function normalizeTranscript(input?: string) {
   const maybeSrt = input.includes("-->") ? parseSrtToPlainText(input) : input;
   return {
     text: maybeSrt.trim(),
-    source: "pasted" as const,
+    source: (opts?.sourceHint ?? "pasted") as "upload" | "pasted",
     confidence: maybeSrt.length > 300 ? 0.9 : 0.6
   };
 }

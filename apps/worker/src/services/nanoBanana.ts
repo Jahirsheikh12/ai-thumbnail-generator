@@ -1,6 +1,7 @@
+import type { GenerationQuality, ThumbnailSize } from "@thumbnail/shared";
 import { env } from "../config/env.js";
 
-export async function generateImage(prompt: string, size: "1280x720" | "1080x1920", quality: "medium" | "high") {
+export async function generateImage(prompt: string, size: ThumbnailSize, quality: GenerationQuality) {
   const response = await fetch(env.NANO_BANANA_API_URL, {
     method: "POST",
     headers: {

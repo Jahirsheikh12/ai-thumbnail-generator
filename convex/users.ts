@@ -65,3 +65,79 @@ export const getUserCredits = query({
     return user?.monthlyCredits ?? 0;
   }
 });
+
+export const getBrandKit = query({
+  args: { userId: v.string() },
+  handler: async (ctx, args) => {
+    const kit = await ctx.db
+      .query("brandKits")
+      .withIndex("by_user", (q) => q.eq("userId", args.userId))
+      .first();
+
+    if (!kit) {
+      return null;
+    }
+
+    return {
+      _id: String(kit._id),
+      name: kit.name,
+      allowedColors: kit.allowedColors,
+      defaultTextColor: kit.defaultTextColor,
+      defaultTextSize: kit.defaultTextSize,
+      safeArea: kit.safeArea,
+      lockToPalette: kit.lockToPalette,
+      updatedAt: kit.updatedAt
+    };
+  }
+});
+
+export const upsertBrandKit = mutation({
+  args: {
+    userId: v.string(),
+    name: v.string(),
+    allowedColors: v.array(v.string()),
+    defaultTextColor: v.string(),
+    defaultTextSize: v.number(),
+    safeArea: v.object({
+      x: v.number(),
+      y: v.number(),
+      width: v.number(),
+      height: v.number()
+    }),
+    lockToPalette: v.boolean()
+  },
+  handler: async (ctx, args) => {
+    const now = Date.now();
+    const existing = await ctx.db
+      .query("brandKits")
+      .withIndex("by_user", (q) => q.eq("userId", args.userId))
+      .first();
+
+    if (!existing) {
+      const createdId = await ctx.db.insert("brandKits", {
+        userId: args.userId,
+        name: args.name,
+        allowedColors: args.allowedColors,
+        defaultTextColor: args.defaultTextColor,
+        defaultTextSize: args.defaultTextSize,
+        safeArea: args.safeArea,
+        lockToPalette: args.lockToPalette,
+        createdAt: now,
+        updatedAt: now
+      });
+      return { brandKitId: String(createdId) };
+    }
+
+    await ctx.db.patch(existing._id, {
+      name: args.name,
+      allowedColors: args.allowedColors,
+      defaultTextColor: args.defaultTextColor,
+      defaultTextSize: args.defaultTextSize,
+      safeArea: args.safeArea,
+      lockToPalette: args.lockToPalette,
+      updatedAt: now
+    });
+
+    return { brandKitId: String(existing._id) };
+  }
+});

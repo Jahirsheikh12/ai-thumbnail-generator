@@ -1,21 +1,13 @@
 import { Worker } from "bullmq";
 import pino from "pino";
+import { scoreVariant, type GenerateJobPayload, type ThumbnailSize } from "@thumbnail/shared";
 import { env } from "./config/env.js";
 import { convexMutation, convexQuery } from "./services/convexClient.js";
 import { generateImage } from "./services/nanoBanana.js";
 import { uploadVariant } from "./services/r2.js";
-import { scoreVariant } from "./services/scoring.js";
 
 const logger = pino({ level: "info" });
 const connection = { url: env.REDIS_URL };
-
-type GenerateJobPayload = {
-  jobId: string;
-  projectId: string;
-  conceptId: string;
-  userId: string;
-  quality: "medium" | "high";
-};
 
 new Worker<GenerateJobPayload>(
   "thumbnail-generate",
@@ -48,7 +40,7 @@ new Worker<GenerateJobPayload>(
       conceptId: payload.conceptId
     });
 
-    const size = projectData.format === "16:9" ? "1280x720" : "1080x1920";
+    const size: ThumbnailSize = projectData.format === "16:9" ? "1280x720" : "1080x1920";
     const prompt = [
       `Create a professional YouTube thumbnail image for topic: ${projectData.analysisBrief.topic}.`,
       `Overlay text intent: ${projectData.concept.overlayText}`,
