@@ -1,15 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { SignJWT } from "jose";
+import { getNextAuthJwtSecret, getNextAuthSecret } from "@/lib/runtime";
 
 export async function GET(request: NextRequest) {
-  const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET });
+  const token = await getToken({ req: request, secret: getNextAuthSecret() });
 
   if (!token?.sub) {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 
-  const secret = process.env.NEXTAUTH_JWT_SECRET;
+  const secret = getNextAuthJwtSecret();
   if (!secret) {
     return NextResponse.json({ error: "Missing NEXTAUTH_JWT_SECRET" }, { status: 500 });
   }

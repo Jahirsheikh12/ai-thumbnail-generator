@@ -12,8 +12,9 @@
     "lint": "eslint src --ext .ts --max-warnings=0"
   },
   "dependencies": {
-    "@google/generative-ai": "^0.21.0",
+    "@openrouter/ai-sdk-provider": "^2.2.3",
     "@thumbnail/shared": "0.1.0",
+    "ai": "^6.0.112",
     "aws4": "^1.13.2",
     "convex": "^1.17.4",
     "cors": "^2.8.5",

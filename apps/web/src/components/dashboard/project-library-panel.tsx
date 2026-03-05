@@ -30,6 +30,21 @@ export function ProjectLibraryPanel({
   onRefresh,
   onSelectProject
 }: ProjectLibraryPanelProps) {
+  const getStatusClassName = (status: string) => {
+    switch (status) {
+      case "finalized":
+        return "bg-cyan-500/10 text-cyan-300 border-cyan-400/30";
+      case "generated":
+        return "bg-green-500/10 text-green-400 border-green-500/20";
+      case "generating":
+        return "bg-yellow-500/10 text-yellow-400 border-yellow-500/20";
+      case "analyzed":
+        return "bg-white/5 text-white/70 border-white/10";
+      default:
+        return "bg-white/5 text-white/70 border-white/10";
+    }
+  };
+
   return (
     <Card className="w-full md:w-1/3 max-h-[600px] flex flex-col">
       <CardHeader className="pb-3">
@@ -94,12 +109,7 @@ export function ProjectLibraryPanel({
                 <p className="text-xs text-muted-foreground truncate">{formatDate(project.createdAt)}</p>
                 <div className="flex gap-2 mt-1">
                   <span
-                    className={cn(
-                      "text-[10px] px-1.5 py-0.5 rounded-full border",
-                      project.status === "completed"
-                        ? "bg-green-500/10 text-green-500 border-green-500/20"
-                        : "bg-yellow-500/10 text-yellow-500 border-yellow-500/20"
-                    )}
+                    className={cn("text-[10px] px-1.5 py-0.5 rounded-full border", getStatusClassName(project.status))}
                   >
                     {project.status}
                   </span>

@@ -1,8 +1,12 @@
 import { LoginForm } from "@/components/login-form";
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
+import { hasGoogleAuth, isDemoAuthEnabled } from "@/lib/runtime";
 
 export default function LoginPage() {
+  const googleEnabled = hasGoogleAuth();
+  const demoEnabled = isDemoAuthEnabled();
+
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background p-4 text-foreground selection:bg-primary selection:text-primary-foreground">
       {/* Grid Background */}
@@ -26,7 +30,7 @@ export default function LoginPage() {
       </Link>
 
       <div className="w-full max-w-md animate-in fade-in zoom-in-95 duration-500 z-10">
-        <LoginForm />
+        <LoginForm demoEnabled={demoEnabled} googleEnabled={googleEnabled} />
 
         <p className="mt-8 text-center text-xs text-muted-foreground">
           By continuing, you agree to our{" "}

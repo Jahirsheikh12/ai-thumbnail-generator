@@ -1,10 +1,5 @@
 import { google } from "googleapis";
-import { env } from "../config/env.js";
-
-const youtube = google.youtube({
-  version: "v3",
-  auth: env.YOUTUBE_API_KEY
-});
+import { env, isDemoRuntime } from "../config/env.js";
 
 export function extractVideoId(url: string) {
   const parsed = new URL(url);
@@ -27,8 +22,34 @@ export function extractVideoId(url: string) {
   throw new Error("Unable to extract YouTube video ID");
 }
 
-export async function fetchVideoContext(youtubeUrl: string) {
+function getDemoVideoContext(youtubeUrl: string) {
   const videoId = extractVideoId(youtubeUrl);
+
+  return {
+    videoId,
+    title: "How Top Creators Engineer Click-Worthy Thumbnails",
+    description:
+      "A local demo analysis context that simulates a creator breakdown video so the studio can run without YouTube API credentials.",
+    tags: ["thumbnail design", "creator growth", "youtube strategy", "click-through rate"],
+    channelName: "ThumbSync Lab",
+    topComments: [
+      "This is the kind of thumbnail breakdown I was looking for.",
+      "The before and after examples are incredibly useful.",
+      "Please make more creator growth deep-dives like this."
+    ]
+  };
+}
+
+export async function fetchVideoContext(youtubeUrl: string) {
+  if (isDemoRuntime() || !env.YOUTUBE_API_KEY) {
+    return getDemoVideoContext(youtubeUrl);
+  }
+
+  const videoId = extractVideoId(youtubeUrl);
+  const youtube = google.youtube({
+    version: "v3",
+    auth: env.YOUTUBE_API_KEY
+  });
 
   const [videoRes, commentsRes] = await Promise.all([
     youtube.videos.list({

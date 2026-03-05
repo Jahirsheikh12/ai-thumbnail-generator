@@ -1,19 +1,55 @@
 import type { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
+import CredentialsProvider from "next-auth/providers/credentials";
+import { getNextAuthSecret, hasGoogleAuth, isDemoAuthEnabled } from "@/lib/runtime";
 
-export const authOptions: NextAuthOptions = {
-  session: { strategy: "jwt" },
-  providers: [
+const providers: NextAuthOptions["providers"] = [];
+
+if (hasGoogleAuth()) {
+  providers.push(
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID ?? "",
       clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
     }),
-  ],
+  );
+}
+
+if (isDemoAuthEnabled()) {
+  providers.push(
+    CredentialsProvider({
+      id: "credentials",
+      name: "Demo Access",
+      credentials: {
+        intent: { label: "Intent", type: "text" },
+      },
+      async authorize(credentials) {
+        if (credentials?.intent !== "demo-access") {
+          return null;
+        }
+
+        return {
+          id: "demo-creator",
+          email: "demo@thumbsync.local",
+          name: "Demo Creator",
+          image: null,
+        };
+      },
+    }),
+  );
+}
+
+export const authOptions: NextAuthOptions = {
+  session: { strategy: "jwt" },
+  providers,
   callbacks: {
-    async jwt({ token, account, profile }) {
+    async jwt({ token, account, profile, user }) {
       if (account) {
         token.id = token.sub;
         token.idToken = account.id_token;
+      }
+
+      if (user?.id) {
+        token.id = user.id;
       }
 
       if (profile && !token.id) {
@@ -33,5 +69,5 @@ export const authOptions: NextAuthOptions = {
   pages: {
     signIn: "/login",
   },
-  secret: process.env.NEXTAUTH_SECRET,
+  secret: getNextAuthSecret(),
 };

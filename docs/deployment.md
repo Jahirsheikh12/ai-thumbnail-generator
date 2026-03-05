@@ -1,5 +1,7 @@
 # Deployment Guide
 
+This guide is for live runtime deployment. For local end-to-end rehearsal without third-party credentials, use `APP_RUNTIME_MODE=demo` and run the web/API locally.
+
 ## 1) Convex
 
 1. Install Convex CLI:
@@ -63,7 +65,7 @@ convex dev
 
 ## 6) Local dev background jobs
 
-Run Inngest dev server in a separate terminal:
+In live mode, run Inngest dev server in a separate terminal:
 
 ```bash
 npm run dev:inngest

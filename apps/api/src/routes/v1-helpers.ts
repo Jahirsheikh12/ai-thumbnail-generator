@@ -1,7 +1,9 @@
 import type { Response } from "express";
 import type { GenerationQuality, GenerateJobPayload } from "@thumbnail/shared";
+import { isDemoRuntime } from "../config/env.js";
 import { logger } from "../config/logger.js";
 import { GENERATION_REQUESTED_EVENT, inngest } from "../inngest/client.js";
+import { processGenerationJob } from "../services/generationPipeline.js";
 
 type MappedDomainError = {
   status: number;
@@ -65,6 +67,26 @@ export function respondWithMappedError(res: Response, error: unknown, fallbackMe
 }
 
 export async function enqueueGenerationJobs(input: QueueJobsInput) {
+  if (isDemoRuntime() && !input.sendEvent) {
+    await Promise.all(
+      input.jobIds.map((jobId, index) => {
+        const conceptId = input.acceptedConceptIds[index];
+        if (!conceptId) {
+          throw new Error(`Missing concept ID for job ${jobId}`);
+        }
+
+        return processGenerationJob({
+          jobId,
+          projectId: input.projectId,
+          conceptId,
+          userId: input.userId,
+          quality: input.quality
+        });
+      })
+    );
+    return;
+  }
+
   const sendEvent = input.sendEvent ?? ((payload: GenerationRequestedEvent) => inngest.send(payload));
 
   await Promise.all(

@@ -3,7 +3,7 @@ import { AnalyzeVideoInputSchema, type ThumbnailFormat } from "@thumbnail/shared
 import { expensiveOperationRateLimit } from "../../middleware/rateLimit.js";
 import { fetchVideoContext } from "../../services/youtube.js";
 import { normalizeTranscript } from "../../services/transcript.js";
-import { generateBriefAndConcepts } from "../../services/gemini.js";
+import { generateBriefAndConcepts } from "../../services/strategyAi.js";
 import { convexMutation } from "../../services/convexClient.js";
 import { getObjectText } from "../../services/r2.js";
 import { respondWithMappedError } from "../v1-helpers.js";

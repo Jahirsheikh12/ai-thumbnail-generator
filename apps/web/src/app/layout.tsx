@@ -18,7 +18,7 @@ const body = Manrope({
 export const metadata: Metadata = {
   title: "AI Thumbnail Studio",
   description:
-    "Generate high-quality YouTube thumbnails using Gemini and Nano Banana",
+    "Generate high-quality YouTube thumbnails using OpenRouter and Nano Banana",
 };
 
 export default function RootLayout({

@@ -16,7 +16,12 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
-export function Header() {
+type HeaderProps = {
+  isSidebarOpen: boolean;
+  onMenuToggle: () => void;
+};
+
+export function Header({ isSidebarOpen, onMenuToggle }: HeaderProps) {
   const { data: session } = useSession();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
@@ -28,6 +33,8 @@ export function Header() {
             variant="ghost"
             size="icon"
             className="-ml-3 text-white hover:bg-white/5"
+            onClick={onMenuToggle}
+            aria-label={isSidebarOpen ? "Close navigation" : "Open navigation"}
           >
             <Menu className="h-6 w-6" />
           </Button>

@@ -14,7 +14,12 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export function Sidebar() {
+type SidebarProps = {
+  isOpen: boolean;
+  onClose: () => void;
+};
+
+export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
 
   const links = [
@@ -29,7 +34,22 @@ export function Sidebar() {
   ];
 
   return (
-    <aside className="fixed left-0 top-0 z-40 h-screen w-64 -translate-x-full border-r border-white/5 bg-background/50 backdrop-blur-2xl transition-transform md:translate-x-0 flex flex-col">
+    <>
+      <button
+        type="button"
+        aria-label="Close navigation overlay"
+        onClick={onClose}
+        className={cn(
+          "fixed inset-0 z-30 bg-black/60 backdrop-blur-sm transition-opacity md:hidden",
+          isOpen ? "opacity-100" : "pointer-events-none opacity-0"
+        )}
+      />
+      <aside
+        className={cn(
+          "fixed left-0 top-0 z-40 h-screen w-64 border-r border-white/5 bg-background/90 backdrop-blur-2xl transition-transform md:translate-x-0 flex flex-col",
+          isOpen ? "translate-x-0" : "-translate-x-full"
+        )}
+      >
       <div className="flex-1 px-4 py-6 flex flex-col">
         <Link href="/" className="mb-8 flex items-center pl-2 group">
           <div className="w-8 h-8 rounded-xl bg-background border border-white/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform shadow-[0_0_15px_rgba(180,100,255,0.3)] mr-3 relative overflow-hidden">
@@ -52,6 +72,7 @@ export function Sidebar() {
               <Link
                 key={link.href}
                 href={link.href}
+                onClick={onClose}
                 className={cn(
                   "flex items-center rounded-xl px-3 py-3 text-sm font-medium transition-all duration-300 group relative overflow-hidden",
                   isActive
@@ -86,6 +107,7 @@ export function Sidebar() {
               <Link
                 key={link.href}
                 href={link.href}
+                onClick={onClose}
                 className="flex items-center rounded-xl px-3 py-3 text-sm font-medium text-muted-foreground hover:bg-white/[0.04] hover:text-white transition-all duration-300 border border-transparent hover:border-white/5 group"
               >
                 <Icon className="mr-3 h-5 w-5 text-muted-foreground group-hover:text-white transition-colors" />
@@ -105,32 +127,25 @@ export function Sidebar() {
           </div>
 
           <h4 className="font-bold text-white relative z-10 flex items-center gap-2 tracking-wide font-display">
-            FREE PLAN
+            STUDIO BETA
             <span className="text-[9px] font-body tracking-wider bg-primary/30 text-primary border border-primary/50 px-1.5 py-0.5 rounded shadow-[0_0_10px_rgba(180,100,255,0.3)]">
-              BASIC
+              LIVE
             </span>
           </h4>
 
-          <div className="mt-4 mb-3 relative z-10">
-            <div className="flex justify-between text-xs mb-2 font-medium">
-              <span className="text-muted-foreground">Generations</span>
-              <span className="text-white">
-                5 / <span className="text-muted-foreground">10</span>
-              </span>
-            </div>
-            <div className="h-1.5 w-full bg-black/50 rounded-full overflow-hidden border border-white/5">
-              <div className="h-full bg-gradient-to-r from-cyan-400 to-primary w-[50%] shadow-[0_0_10px_#B464FF]" />
-            </div>
-          </div>
+          <p className="mt-4 mb-4 relative z-10 text-sm leading-relaxed text-muted-foreground">
+            Review billing guidance, beta access details, and rollout notes
+            from one place instead of relying on hardcoded quota messaging.
+          </p>
 
-          <Button
-            size="sm"
-            className="w-full relative z-10 bg-white text-black hover:bg-gray-200 border-none font-bold text-xs rounded-xl transition-transform hover:scale-[1.02] active:scale-95 shadow-[0_0_20px_rgba(255,255,255,0.2)]"
-          >
-            <Zap className="w-3.5 h-3.5 mr-1.5 fill-black" /> Upgrade to Pro
+          <Button asChild size="sm" className="w-full relative z-10 bg-white text-black hover:bg-gray-200 border-none font-bold text-xs rounded-xl transition-transform hover:scale-[1.02] active:scale-95 shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+            <Link href="/billing" onClick={onClose}>
+              <Zap className="w-3.5 h-3.5 mr-1.5 fill-black" /> View Billing Guide
+            </Link>
           </Button>
         </div>
       </div>
     </aside>
+    </>
   );
 }

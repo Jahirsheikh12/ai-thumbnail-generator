@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import Redis from "ioredis";
 import { RateLimiterMemory, RateLimiterRedis } from "rate-limiter-flexible";
-import { env } from "../config/env.js";
+import { env, isDemoRuntime } from "../config/env.js";
 import { logger } from "../config/logger.js";
 
 type LimiterResult = {
@@ -17,21 +17,29 @@ function isLimiterResult(value: unknown): value is LimiterResult {
   );
 }
 
-const redisClient = new Redis(env.REDIS_URL, {
-  lazyConnect: true,
-  enableOfflineQueue: false,
-  maxRetriesPerRequest: 1
-});
+const shouldUseRedis = Boolean(process.env.REDIS_URL) || !isDemoRuntime();
+const redisClient = shouldUseRedis
+  ? new Redis(env.REDIS_URL, {
+      lazyConnect: true,
+      enableOfflineQueue: false,
+      maxRetriesPerRequest: 1
+    })
+  : null;
 
-redisClient.on("error", (error) => {
+redisClient?.on("error", (error) => {
   logger.warn({ error }, "rate limiter redis unavailable");
 });
 
 async function consumeWithFallback(
-  redisLimiter: RateLimiterRedis,
+  redisLimiter: RateLimiterRedis | null,
   memoryLimiter: RateLimiterMemory,
   key: string
 ) {
+  if (!redisLimiter) {
+    await memoryLimiter.consume(key);
+    return;
+  }
+
   try {
     await redisLimiter.consume(key);
     return;
@@ -60,13 +68,15 @@ function sendLimitResponse(res: Response, message: string, limited: LimiterResul
 
 function createLimiterBundle(keyPrefix: string, points: number, durationSec: number, blockDurationSec = 0) {
   return {
-    redis: new RateLimiterRedis({
-      storeClient: redisClient,
-      keyPrefix,
-      points,
-      duration: durationSec,
-      blockDuration: blockDurationSec
-    }),
+    redis: redisClient
+      ? new RateLimiterRedis({
+          storeClient: redisClient,
+          keyPrefix,
+          points,
+          duration: durationSec,
+          blockDuration: blockDurationSec
+        })
+      : null,
     memory: new RateLimiterMemory({
       keyPrefix: `${keyPrefix}:mem`,
       points,

@@ -1,9 +1,8 @@
 import { randomUUID } from "node:crypto";
 import aws4 from "aws4";
-import { env } from "../config/env.js";
+import { env, isDemoRuntime, requireLiveEnv } from "../config/env.js";
+import { getDemoAsset, putDemoAsset } from "./demoRuntime.js";
 
-const endpoint = new URL(env.R2_ENDPOINT);
-const endpointPathPrefix = endpoint.pathname.replace(/\/$/, "");
 const MAX_PRESIGN_EXPIRY_SEC = 60 * 60 * 24 * 7;
 
 type PresignOptions = {
@@ -21,8 +20,10 @@ function encodeR2Key(key: string) {
 }
 
 function buildObjectPath(key: string) {
+  const endpoint = new URL(requireLiveEnv("R2_ENDPOINT"));
+  const endpointPathPrefix = endpoint.pathname.replace(/\/$/, "");
   const encodedKey = encodeR2Key(key);
-  const rawPath = `${endpointPathPrefix}/${env.R2_BUCKET_NAME}/${encodedKey}`;
+  const rawPath = `${endpointPathPrefix}/${requireLiveEnv("R2_BUCKET_NAME")}/${encodedKey}`;
   const normalized = rawPath.replace(/\/+/g, "/");
   return normalized.startsWith("/") ? normalized : `/${normalized}`;
 }
@@ -32,6 +33,7 @@ function clampPresignExpiry(expiresInSec: number) {
 }
 
 function presignR2Url(options: PresignOptions) {
+  const endpoint = new URL(requireLiveEnv("R2_ENDPOINT"));
   const expires = clampPresignExpiry(options.expiresInSec);
   const basePath = buildObjectPath(options.key);
   const pathWithExpiry = `${basePath}?X-Amz-Expires=${expires}`;
@@ -47,8 +49,8 @@ function presignR2Url(options: PresignOptions) {
       headers: options.contentType ? { "Content-Type": options.contentType } : undefined
     },
     {
-      accessKeyId: env.R2_ACCESS_KEY_ID,
-      secretAccessKey: env.R2_SECRET_ACCESS_KEY
+      accessKeyId: requireLiveEnv("R2_ACCESS_KEY_ID"),
+      secretAccessKey: requireLiveEnv("R2_SECRET_ACCESS_KEY")
     }
   );
 
@@ -70,7 +72,16 @@ export function buildR2Key(prefix: string, extension = "png") {
   return `${prefix}/${randomUUID()}.${extension}`;
 }
 
+function toDataUrl(buffer: Buffer, contentType: string) {
+  return `data:${contentType};base64,${buffer.toString("base64")}`;
+}
+
 export async function uploadBuffer(key: string, body: Buffer, contentType: string) {
+  if (isDemoRuntime()) {
+    putDemoAsset(key, body, contentType);
+    return key;
+  }
+
   const url = presignR2Url({
     method: "PUT",
     key,
@@ -94,6 +105,14 @@ export async function uploadBuffer(key: string, body: Buffer, contentType: strin
 }
 
 export async function getSignedReadUrl(key: string, expiresInSec = 3600) {
+  if (isDemoRuntime()) {
+    const asset = getDemoAsset(key);
+    if (!asset) {
+      throw new Error(`Demo asset not found: ${key}`);
+    }
+    return toDataUrl(asset.buffer, asset.contentType);
+  }
+
   if (env.R2_PUBLIC_BASE_URL) {
     const encodedKey = encodeR2Key(key);
     return `${env.R2_PUBLIC_BASE_URL.replace(/\/$/, "")}/${encodedKey}`;
@@ -107,6 +126,12 @@ export async function getSignedReadUrl(key: string, expiresInSec = 3600) {
 }
 
 export async function getSignedWriteUrl(key: string, contentType: string, expiresInSec = 600) {
+  if (isDemoRuntime()) {
+    const encodedKey = encodeURIComponent(key);
+    const encodedType = encodeURIComponent(contentType);
+    return `${env.API_PUBLIC_BASE_URL}/local-upload/${encodedKey}?contentType=${encodedType}`;
+  }
+
   return presignR2Url({
     method: "PUT",
     key,
@@ -116,6 +141,14 @@ export async function getSignedWriteUrl(key: string, contentType: string, expire
 }
 
 export async function getObjectBuffer(key: string) {
+  if (isDemoRuntime()) {
+    const asset = getDemoAsset(key);
+    if (!asset) {
+      throw new Error(`Demo asset not found: ${key}`);
+    }
+    return asset.buffer;
+  }
+
   const url = presignR2Url({
     method: "GET",
     key,
@@ -130,4 +163,13 @@ export async function getObjectBuffer(key: string) {
 export async function getObjectText(key: string) {
   const buffer = await getObjectBuffer(key);
   return buffer.toString("utf8");
+}
+
+export async function storeUploadedObject(key: string, body: Buffer, contentType: string) {
+  if (isDemoRuntime()) {
+    putDemoAsset(key, body, contentType);
+    return;
+  }
+
+  await uploadBuffer(key, body, contentType);
 }

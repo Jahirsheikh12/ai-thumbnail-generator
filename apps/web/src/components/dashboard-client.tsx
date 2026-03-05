@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSession } from "next-auth/react";
+import { signIn, useSession } from "next-auth/react";
 import { nanoid } from "nanoid";
 import type { BrandKit } from "@thumbnail/shared";
 import { analyzeVideo, apiFetch, fetchBrandKit } from "@/lib/api";
@@ -419,6 +419,7 @@ export function DashboardClient() {
     variants.find((variant) => variant._id === selectedVariant) ??
     variants[0] ??
     null;
+  const activeSafeArea = applyBrandKit ? brandKit?.safeArea ?? null : null;
 
   const canvasSize = useMemo(() => {
     if (!activeVariant) {
@@ -679,7 +680,9 @@ export function DashboardClient() {
         <p className="text-muted-foreground mb-6">
           Sign in to start creating viral thumbnails with AI.
         </p>
-        <Button onClick={() => void loadProjectList()}>Sign In</Button>
+        <Button onClick={() => void signIn(undefined, { callbackUrl: "/dashboard" })}>
+          Sign In
+        </Button>
       </Card>
     );
   }
@@ -783,6 +786,7 @@ export function DashboardClient() {
                 <div className="mt-6 flex justify-end">
                   <Button
                     size="lg"
+                    data-testid="generate-concepts-button"
                     onClick={() => void generateVariants()}
                     disabled={!!loading}
                     className="w-full md:w-auto"
@@ -910,6 +914,7 @@ export function DashboardClient() {
                       y={y}
                       stroke={stroke}
                       shadow={shadow}
+                      safeArea={activeSafeArea}
                       onPositionChange={(pos) => {
                         setX(pos.x);
                         setY(pos.y);
@@ -1051,6 +1056,7 @@ export function DashboardClient() {
                       <Button
                         className="w-full"
                         size="lg"
+                        data-testid="finalize-button"
                         onClick={() => void finalize()}
                         disabled={!!loading}
                       >
@@ -1070,6 +1076,7 @@ export function DashboardClient() {
                           href={finalUrl}
                           target="_blank"
                           rel="noopener noreferrer"
+                          data-testid="final-download-link"
                           className="block w-full"
                         >
                           <Button variant="outline" className="w-full">

@@ -45,12 +45,17 @@ export function AnalysisInputCard({
         <div className="flex flex-col gap-4">
           <div className="flex gap-2">
             <Input
+              data-testid="youtube-url-input"
               placeholder="https://www.youtube.com/watch?v=..."
               value={youtubeUrl}
               onChange={(event) => onYoutubeUrlChange(event.target.value)}
               className="flex-1"
             />
-            <Button onClick={() => void onAnalyze()} disabled={Boolean(loadingMessage)}>
+            <Button
+              data-testid="analyze-button"
+              onClick={() => void onAnalyze()}
+              disabled={Boolean(loadingMessage)}
+            >
               {loadingMessage === "Analyzing video..." ? "Analyzing..." : "Analyze"}
             </Button>
           </div>

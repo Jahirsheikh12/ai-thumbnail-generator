@@ -8,3 +8,6 @@ coverage
 *.tsbuildinfo
 .DS_Store
 .convex
+playwright-report
+test-results
+output/playwright

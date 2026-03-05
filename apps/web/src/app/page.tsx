@@ -71,7 +71,7 @@ export default function HomePage() {
             </Link>
             <Link href="/dashboard">
               <button className="bg-primary text-primary-foreground font-bold uppercase tracking-widest border-2 border-foreground shadow-[4px_4px_0px_0px_hsl(var(--foreground))] hover:shadow-[6px_6px_0px_0px_hsl(var(--foreground))] hover:-translate-y-0.5 hover:-translate-x-0.5 transition-transform px-6 py-2 active:shadow-none active:translate-x-1 active:translate-y-1 text-sm">
-                Terminal Auth
+                Open Dashboard
               </button>
             </Link>
           </div>
@@ -256,9 +256,9 @@ export default function HomePage() {
                 Generate
               </h3>
               <p className="opacity-90 font-medium leading-relaxed font-mono text-sm relative z-10">
-                Using Gemini 2.0 and state-of-the-art image diffusion, the
-                studio generates incredible character, gaming, or IRL thumbnail
-                assets.
+                Using OpenRouter-backed AI strategy and state-of-the-art image
+                diffusion, the studio generates incredible character, gaming,
+                or IRL thumbnail assets.
               </p>
             </motion.div>
 
@@ -282,8 +282,8 @@ export default function HomePage() {
                 Polish
               </h3>
               <p className="text-muted-foreground font-medium leading-relaxed font-mono text-sm">
-                Add massive text, change the background, and use our pro-grade
-                editor to tweak the final thumbnail. Export in crystal clear 4K.
+                Dial in overlay text, safe-area placement, and brand-approved
+                contrast before exporting a polished final thumbnail.
               </p>
             </motion.div>
           </div>
@@ -297,18 +297,18 @@ export default function HomePage() {
             {[
               {
                 icon: Zap,
-                title: "Gemini 2.0",
-                desc: "Powered by the smartest reasoning AI.",
+                title: "OpenRouter Strategy",
+                desc: "Creative analysis and hook generation tuned for truthful CTR gains.",
               },
               {
                 icon: ImageIcon,
-                title: "4K Clarity",
-                desc: "Flawless rendering engine.",
+                title: "HD Final Exports",
+                desc: "Generate medium and high-quality outputs for publish-ready thumbnails.",
               },
               {
                 icon: Trophy,
-                title: "A/B Testing",
-                desc: "Identify the absolute winner.",
+                title: "Experiment Packs",
+                desc: "Export ranked title-and-thumbnail combos for quick creative review.",
               },
             ].map((f, i) => (
               <motion.div
@@ -342,122 +342,125 @@ export default function HomePage() {
         <div className="container relative z-10">
           <div className="mb-16 pb-8 border-b-4 border-foreground text-center flex flex-col items-center">
             <h2 className="text-5xl md:text-8xl font-display font-black uppercase leading-[0.9] text-foreground tracking-tighter">
-              ACCESS_<span className="text-primary">TIERS</span>
+              ACCESS_<span className="text-primary">MODES</span>
             </h2>
             <p className="text-lg text-muted-foreground max-w-xl text-center font-mono mt-6">
-              Straightforward pricing. No hidden fees. Full access to the
-              rendering engine.
+              Choose the path that matches the current state of your setup:
+              local demo, configured live runtime, or commercial rollout prep.
             </p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
-            {/* Free/Hobby Tier */}
+            {/* Local Demo */}
             <div className="brutalist-panel-alt p-8 flex flex-col bg-card hover:-translate-y-2 transition-transform duration-300 relative group">
               <div className="border-b-2 border-border pb-6 mb-6">
                 <h3 className="text-2xl font-black uppercase tracking-tighter text-foreground mb-2">
-                  Hobby
+                  Local Demo
                 </h3>
                 <div className="font-display text-5xl font-black text-foreground">
-                  $0
-                  <span className="text-xl text-muted-foreground font-mono">
-                    /mo
-                  </span>
+                  READY
                 </div>
               </div>
               <ul className="flex-1 space-y-4 font-mono text-sm mb-8">
                 <li className="flex items-center gap-3">
-                  <span className="w-2 h-2 bg-foreground" /> 10 Generations / mo
+                  <span className="w-2 h-2 bg-foreground" /> No third-party
+                  credentials required
                 </li>
                 <li className="flex items-center gap-3">
-                  <span className="w-2 h-2 bg-foreground" /> Standard Queue
+                  <span className="w-2 h-2 bg-foreground" /> Deterministic local
+                  analyze, generate, finalize flow
                 </li>
                 <li className="flex items-center gap-3">
-                  <span className="w-2 h-2 bg-foreground" /> 720p Export
+                  <span className="w-2 h-2 bg-foreground" /> Best for smoke
+                  tests, UI review, and route validation
                 </li>
-                <li className="flex items-center gap-3 text-muted-foreground line-through">
-                  <span className="w-2 h-2 bg-muted-foreground" /> A/B Testing
+                <li className="flex items-center gap-3">
+                  <span className="w-2 h-2 bg-foreground" /> Includes demo auth
+                  access for local rehearsal
                 </li>
               </ul>
-              <button className="w-full bg-muted text-foreground border-2 border-border py-4 font-bold uppercase tracking-widest hover:bg-foreground hover:text-background transition-colors">
-                Start Free
-              </button>
+              <Link href="/login" className="w-full">
+                <button className="w-full bg-muted text-foreground border-2 border-border py-4 font-bold uppercase tracking-widest hover:bg-foreground hover:text-background transition-colors">
+                  Start Demo
+                </button>
+              </Link>
             </div>
 
-            {/* Pro/Creator Tier */}
+            {/* Live Runtime */}
             <div className="brutalist-panel bg-primary p-8 flex flex-col text-primary-foreground transform md:-translate-y-4 hover:-translate-y-6 transition-transform duration-300 relative">
               <div className="absolute top-0 right-0 bg-foreground text-background font-mono text-xs font-bold px-3 py-1 uppercase tracking-widest border-b-2 border-l-2 border-primary-foreground">
                 Recommended
               </div>
               <div className="border-b-2 border-primary-foreground/30 pb-6 mb-6">
                 <h3 className="text-2xl font-black uppercase tracking-tighter mb-2">
-                  Creator
+                  Live Runtime
                 </h3>
-                <div className="font-display text-5xl font-black">
-                  $29<span className="text-xl opacity-70 font-mono">/mo</span>
-                </div>
+                <div className="font-display text-5xl font-black">CONFIGURE</div>
               </div>
               <ul className="flex-1 space-y-4 font-mono text-sm mb-8">
                 <li className="flex items-center gap-3">
-                  <span className="w-2 h-2 bg-primary-foreground" /> Unlimited
-                  Generations
+                  <span className="w-2 h-2 bg-primary-foreground" /> Google
+                  OAuth, Convex, R2, and Inngest aware
                 </li>
                 <li className="flex items-center gap-3">
-                  <span className="w-2 h-2 bg-primary-foreground" /> Priority
-                  Rendering
+                  <span className="w-2 h-2 bg-primary-foreground" /> Uses
+                  provider-backed analysis and image generation
                 </li>
                 <li className="flex items-center gap-3">
-                  <span className="w-2 h-2 bg-primary-foreground" /> 4K Export
-                  Quality
+                  <span className="w-2 h-2 bg-primary-foreground" /> Persists
+                  projects, variants, and finals outside local memory
                 </li>
                 <li className="flex items-center gap-3">
-                  <span className="w-2 h-2 bg-primary-foreground" /> Advanced
-                  A/B Testing
+                  <span className="w-2 h-2 bg-primary-foreground" /> Intended
+                  for real creator workflows
                 </li>
                 <li className="flex items-center gap-3">
-                  <span className="w-2 h-2 bg-primary-foreground" /> Custom
-                  Fonts
+                  <span className="w-2 h-2 bg-primary-foreground" /> Setup path
+                  documented in the help guide
                 </li>
               </ul>
-              <button className="w-full bg-primary-foreground text-primary border-2 border-primary-foreground py-4 font-bold uppercase tracking-widest hover:bg-transparent hover:text-primary-foreground transition-colors">
-                Upgrade Engine
-              </button>
+              <Link href="/help" className="w-full">
+                <button className="w-full bg-primary-foreground text-primary border-2 border-primary-foreground py-4 font-bold uppercase tracking-widest hover:bg-transparent hover:text-primary-foreground transition-colors">
+                  Setup Live Mode
+                </button>
+              </Link>
             </div>
 
-            {/* Enterprise/Agency Tier */}
+            {/* Commercial Rollout */}
             <div className="brutalist-panel-alt p-8 flex flex-col bg-card hover:-translate-y-2 transition-transform duration-300 relative">
               <div className="border-b-2 border-border pb-6 mb-6">
                 <h3 className="text-2xl font-black uppercase tracking-tighter text-foreground mb-2">
-                  Agency
+                  Rollout
                 </h3>
-                <div className="font-display text-5xl font-black text-foreground">
-                  $99
-                  <span className="text-xl text-muted-foreground font-mono">
-                    /mo
-                  </span>
-                </div>
+                <div className="font-display text-5xl font-black text-foreground">PLAN</div>
               </div>
               <ul className="flex-1 space-y-4 font-mono text-sm mb-8">
                 <li className="flex items-center gap-3">
-                  <span className="w-2 h-2 bg-foreground" /> Everything in
-                  Creator
+                  <span className="w-2 h-2 bg-foreground" /> Align monetization
+                  copy with actual billing capability
                 </li>
                 <li className="flex items-center gap-3">
-                  <span className="w-2 h-2 bg-foreground" /> Team Accounts (up
-                  to 5)
+                  <span className="w-2 h-2 bg-foreground" /> Add entitlements,
+                  quotas, and receipts before public pricing
                 </li>
                 <li className="flex items-center gap-3">
-                  <span className="w-2 h-2 bg-foreground" /> API Access
+                  <span className="w-2 h-2 bg-foreground" /> Replace fictional
+                  checkout buttons with real purchase flows
                 </li>
                 <li className="flex items-center gap-3">
-                  <span className="w-2 h-2 bg-foreground" /> Dedicated Support
+                  <span className="w-2 h-2 bg-foreground" /> Expose accurate
+                  usage metrics inside the product
                 </li>
                 <li className="flex items-center gap-3">
-                  <span className="w-2 h-2 bg-foreground" /> White-label Exports
+                  <span className="w-2 h-2 bg-foreground" /> Use the billing
+                  guide as the rollout brief
                 </li>
               </ul>
-              <button className="w-full bg-background text-foreground border-2 border-foreground py-4 font-bold uppercase tracking-widest hover:bg-foreground hover:text-background transition-colors">
-                Contact Sales
-              </button>
+              <Link href="/billing" className="w-full">
+                <button className="w-full bg-background text-foreground border-2 border-foreground py-4 font-bold uppercase tracking-widest hover:bg-foreground hover:text-background transition-colors">
+                  Billing Guide
+                </button>
+              </Link>
             </div>
           </div>
         </div>
@@ -488,7 +491,7 @@ export default function HomePage() {
             </p>
             <Link href="/dashboard">
               <button className="bg-background text-foreground text-2xl font-black py-6 px-12 border-4 border-background hover:bg-foreground hover:text-background transition-colors uppercase tracking-widest inline-flex items-center gap-4 group-hover:border-foreground">
-                Launch Platform{" "}
+                Launch Studio{" "}
                 <ArrowRight className="w-8 h-8 group-hover:translate-x-2 transition-transform" />
               </button>
             </Link>
@@ -498,16 +501,16 @@ export default function HomePage() {
             <div>© 2026 THUMBSYNC OP.</div>
             <div className="flex gap-8">
               <Link
-                href="#"
+                href="/help"
                 className="hover:text-foreground hover:underline transition-colors"
               >
-                Twitter
+                Help
               </Link>
               <Link
-                href="#"
+                href="/billing"
                 className="hover:text-foreground hover:underline transition-colors"
               >
-                Legal
+                Billing
               </Link>
             </div>
           </div>
